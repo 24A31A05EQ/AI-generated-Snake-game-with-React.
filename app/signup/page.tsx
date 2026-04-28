@@ -34,14 +34,25 @@ export default function SignupPage() {
         body: JSON.stringify({ email, password, fullName }),
       })
 
+      let errorMessage = 'Signup failed'
+
       if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || 'Signup failed')
+        try {
+          const data = await response.json()
+          errorMessage = data.error || errorMessage
+        } catch {
+          errorMessage = `Server error (${response.status}): ${response.statusText}`
+        }
+        throw new Error(errorMessage)
       }
 
-      router.push('/login')
+      const data = await response.json()
+      
+      // Redirect to login on success
+      router.push('/login?signup=success')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      console.error('[v0] Signup error:', err)
+      setError(err instanceof Error ? err.message : 'An error occurred during signup')
     } finally {
       setLoading(false)
     }

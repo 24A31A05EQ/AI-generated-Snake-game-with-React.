@@ -26,14 +26,25 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       })
 
+      let errorMessage = 'Login failed'
+
       if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.error || 'Login failed')
+        try {
+          const data = await response.json()
+          errorMessage = data.error || errorMessage
+        } catch {
+          errorMessage = `Server error (${response.status}): ${response.statusText}`
+        }
+        throw new Error(errorMessage)
       }
 
+      const data = await response.json()
+      
+      // Redirect to dashboard on success
       router.push('/dashboard')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      console.error('[v0] Login error:', err)
+      setError(err instanceof Error ? err.message : 'An error occurred during login')
     } finally {
       setLoading(false)
     }
